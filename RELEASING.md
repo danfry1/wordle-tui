@@ -15,11 +15,17 @@ git push origin vX.Y.Z
 
 The tag runs `.github/workflows/release.yml`:
 
-- `build` builds each target and attaches the archives to a GitHub Release.
-- `publish-crate` checks the tag matches `Cargo.toml` and publishes to crates.io
-  through Trusted Publishing (OIDC; no stored token).
+- `verify-crate` checks the tag matches `Cargo.toml` and is on `main`, then
+  compiles the package. Nothing else starts until it passes.
+- `build` builds each target.
+- `release` signs build provenance for the archives and creates the GitHub
+  Release with them attached.
+- `publish-crate` publishes to crates.io through Trusted Publishing (OIDC; no
+  stored token).
 - `homebrew-formula` opens the Homebrew tap pull request (below).
-- `attest` signs build provenance for the release assets.
+
+Releases are immutable: once published, the tag and its files cannot change. Fix
+a bad release with a new patch version.
 
 ## Publish the Homebrew bottles
 
@@ -45,7 +51,7 @@ publish.
 
 ## Check the release
 
-- The workflow run is green, including `attest` (signed build provenance for
+- The workflow run is green, including `release` (signed build provenance for
   every release asset): `gh attestation verify <file> --repo danfry1/wordle-tui`.
 - `brew update && brew upgrade wordle-tui` pours a bottle (`brew info wordle-tui` shows the
   new version).
